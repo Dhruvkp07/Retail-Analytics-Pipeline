@@ -1,171 +1,57 @@
-# Retail-Analytics-Pipeline
+# Retail Analytics Pipeline
 
-## Overview
+This project follows a product catalog from an API response to a SQL report and a Power BI dashboard. The input is FakeStore's sample catalog, which has product prices, categories and review counts.
 
-This project demonstrates an end-to-end Retail Analytics Pipeline built using Python, Pandas, SQLite, SQL, and Power BI.
-
-The pipeline extracts product data from an API, transforms and cleans the data, stores it in a SQLite database, performs SQL-based business analysis, and visualizes key insights through an interactive Power BI dashboard.
-
----
-
-## Project Architecture
-
-```text
-FakeStore API
-      ↓
-Python (Requests)
-      ↓
-Pandas Data Cleaning
-      ↓
-CSV Dataset
-      ↓
-SQLite Database
-      ↓
-SQL Analysis
-      ↓
-Power BI Dashboard
+```mermaid
+flowchart LR
+    A[API or sample CSV] --> B[Clean and validate]
+    B --> C[SQLite]
+    C --> D[Category report]
+    B --> E[Product CSV]
+    D --> F[PNG charts]
+    B --> F
 ```
 
----
+## Run it locally
 
-## Technologies Used
+Use Python 3.10 or newer. Install the dependencies and run the pipeline on the included sample.
 
-* Python
-* Pandas
-* Requests
-* SQLite
-* SQL
-* Matplotlib
-* Power BI
-
----
-
-## Project Structure
-
-```text
-Retail-Analytics-Pipeline
-│
-├── README.md
-├── main.py
-├── database.py
-├── Retail_Analytics_Dashboard.pbix
-│
-├── data
-│   └── products_cleaned.csv
-│
-├── database
-│   └── products.db
-│
-├── charts
-│   ├── category_distribution.png
-│   └── top_rated_products.png
-│
-└── dashboard.png
+```bash
+python -m pip install -r requirements.txt
+python main.py --from-csv Data/products_cleaned.csv
 ```
 
----
+Run `python main.py` to fetch the current FakeStore catalog. The script checks for missing columns, duplicate IDs, invalid prices and ratings outside the 0–5 range before publishing a run.
 
-## Features
+Each run prints the path to its folder under `output/`. Pass `--output-dir path/to/folder` to choose a different parent folder. Each folder contains the cleaned product CSV, the SQLite database, a category summary CSV and two charts. Keeping one folder per run makes it possible to compare refreshes and keeps the bundled demo files in place.
 
-### Data Extraction
+Run `python database.py` to query the bundled SQLite database. To query a fresh run, pass the path to its database, for example `python database.py output/<run-folder>/products.db` with the folder name printed by the pipeline. The same SQL query also generates `category_summary.csv`.
 
-* Extracts product data from FakeStore API
-* Retrieves product details, pricing, categories, and ratings
+## What the report shows
 
-### Data Transformation
+| Category | Products | Average price | Reviews | Average rating | Review-weighted rating |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Electronics | 6 | 332.50 | 1,782 | 3.48 | 3.66 |
+| Women's clothing | 6 | 26.29 | 1,675 | 3.68 | 3.56 |
+| Jewelery | 4 | 221.00 | 970 | 3.35 | 3.61 |
+| Men's clothing | 4 | 51.06 | 1,309 | 3.70 | 3.65 |
 
-* Converts JSON data into a Pandas DataFrame
-* Extracts nested rating information
-* Creates separate rating metrics
-* Removes unnecessary fields
+These figures come from the 20 products in the bundled sample. Electronics averaged **3.48** when every product counted equally and **3.66** when products with more reviews counted more. The weighted value uses each product's published rating multiplied by its review count, divided by the total reviews. It is blank for a category with zero reviews.
 
-### Data Storage
+The SQL report also picks the highest-rated product in each category using `ROW_NUMBER()`. If two products share a rating, the one with more reviews ranks first. Product ID breaks any remaining tie.
 
-* Exports cleaned data to CSV
-* Stores processed data in SQLite database
+## Power BI dashboard
 
-### SQL Analysis
+The [Power BI file](Retail_Analytics_Dashboard.pbix) shows the original catalog KPIs with a category slicer. To refresh it with a new run, point its CSV source in Power Query to that run's `products_cleaned.csv`.
 
-Performs business-oriented analysis using SQL queries:
+![Power BI dashboard showing product counts, prices, ratings and reviews](Dashboard.png/Screen%20shot%201.png)
 
-* Product count by category
-* Average price by category
-* Total reviews by category
-* Category performance comparison
+The catalog provides prices and reviews. Sales and revenue analysis would require order data.
 
-### Dashboard Development
+## Tests
 
-Interactive Power BI dashboard featuring:
+```bash
+python -m unittest discover -s tests
+```
 
-* Total Products KPI
-* Average Price KPI
-* Average Rating KPI
-* Total Reviews KPI
-* Products by Category
-* Average Price by Category
-* Total Reviews by Category
-* Category Slicer Filter
-
----
-
-## Key Insights
-
-### Product Distribution
-
-| Category         | Products |
-| ---------------- | -------: |
-| Electronics      |        6 |
-| Women's Clothing |        6 |
-| Jewelery         |        4 |
-| Men's Clothing   |        4 |
-
-### Average Price by Category
-
-| Category         | Average Price |
-| ---------------- | ------------: |
-| Electronics      |        332.50 |
-| Jewelery         |        221.00 |
-| Men's Clothing   |         51.06 |
-| Women's Clothing |         26.29 |
-
-### Total Reviews by Category
-
-| Category         | Reviews |
-| ---------------- | ------: |
-| Electronics      |    1782 |
-| Women's Clothing |    1675 |
-| Men's Clothing   |    1309 |
-| Jewelery         |     970 |
-
----
-
-## Skills Demonstrated
-
-* Data Extraction
-* Data Cleaning
-* ETL Pipeline Development
-* Exploratory Data Analysis (EDA)
-* SQL Querying
-* Database Management
-* Data Visualization
-* Dashboard Development
-* Business Analytics
-
----
-
-## Future Improvements
-
-* Integrate larger real-world retail datasets
-* Automate data refresh using scheduling tools
-* Add advanced SQL analytics
-* Include customer segmentation analysis
-* Deploy dashboard through Power BI Service
-
----
-
-## Author
-
-**Dhruv**
-
-Aspiring Data Analyst | Python | SQL | Power BI | Data Analytics
-
+**Author** · Dhruv

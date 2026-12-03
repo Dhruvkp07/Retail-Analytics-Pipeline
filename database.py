@@ -1,7 +1,9 @@
+import argparse
 import sqlite3
-import pandas as pd
+from contextlib import closing
+from pathlib import Path
 
-conn = sqlite3.connect("database/products.db")
+import pandas as pd
 
 queries = {
 
@@ -37,7 +39,7 @@ queries = {
         title,
         rating_rate
     FROM products
-    ORDER BY rating_rate DESC
+    ORDER BY rating_rate DESC, rating_count DESC, id
     LIMIT 5
     """,
 
@@ -69,12 +71,51 @@ queries = {
     """
 }
 
-for title, query in queries.items():
-    print("\n" + "=" * 50)
-    print(title)
-    print("=" * 50)
+CATEGORY_SUMMARY_SQL = """
+WITH ranked_products AS (
+    SELECT *,
+           ROW_NUMBER() OVER (
+               PARTITION BY category
+               ORDER BY rating_rate DESC, rating_count DESC, id
+           ) AS rating_rank
+    FROM products
+)
+SELECT category,
+       COUNT(*) AS total_products,
+       ROUND(AVG(price), 2) AS average_price,
+       SUM(rating_count) AS total_reviews,
+       ROUND(AVG(rating_rate), 2) AS average_rating,
+       ROUND(SUM(rating_rate * rating_count) / NULLIF(SUM(rating_count), 0), 2)
+           AS review_weighted_rating,
+       MAX(CASE WHEN rating_rank = 1 THEN title END) AS top_rated_product
+FROM ranked_products
+GROUP BY category
+ORDER BY total_products DESC, category
+"""
 
-    result = pd.read_sql(query, conn)
-    print(result)
 
-conn.close()
+def category_summary(connection):
+    return pd.read_sql_query(CATEGORY_SUMMARY_SQL, connection)
+
+
+def main():
+    sample_db = Path(__file__).resolve().parent / "DataBase" / "products.db"
+    parser = argparse.ArgumentParser(description="Query a retail SQLite snapshot.")
+    parser.add_argument("database", nargs="?", type=Path, default=sample_db)
+    args = parser.parse_args()
+
+    try:
+        uri = args.database.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as connection:
+            for title, query in queries.items():
+                print(f"\n{title}")
+                print(pd.read_sql_query(query, connection).to_string(index=False))
+
+            print("\nCategory Summary")
+            print(category_summary(connection).to_string(index=False))
+    except (sqlite3.Error, pd.errors.DatabaseError) as error:
+        parser.exit(1, f"Could not query {args.database}: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
