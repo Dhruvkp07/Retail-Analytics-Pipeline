@@ -42,9 +42,13 @@ The SQL report also picks the highest-rated product in each category using `ROW_
 
 ## Power BI dashboard
 
-The [Power BI file](Retail_Analytics_Dashboard.pbix) shows the original catalog KPIs with a category slicer. To refresh it with a new run, point its CSV source in Power Query to that run's `products_cleaned.csv`.
+Open [Retail_Analytics_Dashboard.pbix](Retail_Analytics_Dashboard.pbix) in Power BI Desktop to explore the bundled catalog. Use the category dropdown to filter the four KPI cards and compare product count, average price, average rating and review volume by category.
 
-![Power BI dashboard showing product counts, prices, ratings and reviews](Dashboard.png/Screen%20shot%201.png)
+To refresh the report from a pipeline run, update the CSV source in Power Query to that run's `products_cleaned.csv`, then choose **Close & Apply**.
+
+![Design preview of the Power BI catalog overview with four KPIs, a category filter and four bar charts](Dashboard.png/retail-catalog-preview.png)
+
+*Design preview rendered from the sample catalog.*
 
 The catalog provides prices and reviews. Sales and revenue analysis would require order data.
 
