@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 from matplotlib.figure import Figure
+from pandas.api.types import is_bool
 
 from database import category_summary
 
@@ -57,6 +58,10 @@ def clean_products(raw):
         if values.eq("").any():
             raise ValueError(f"{column} must be non-empty text.")
         products[column] = values
+
+    for column in ("id", "price", "rating_rate", "rating_count"):
+        if products[column].map(is_bool).any():
+            raise ValueError(f"{column} must be numeric and cannot be a boolean.")
 
     for column, minimum in (("id", 1), ("rating_count", 0)):
         values = pd.to_numeric(products[column], errors="coerce")
