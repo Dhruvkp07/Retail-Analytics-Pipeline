@@ -31,6 +31,22 @@ class PipelineTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     clean_products(raw)
 
+    def test_boolean_metrics_are_rejected(self):
+        for column, value in (
+            ("id", True),
+            ("price", False),
+            ("rating_rate", True),
+            ("rating_count", False),
+        ):
+            with self.subTest(column=column):
+                raw = pd.DataFrame([
+                    product(1, "First", 4, 10),
+                    product(2, "Second", 5, 3),
+                ], columns=COLUMNS, dtype=object)
+                raw.loc[0, column] = value
+                with self.assertRaisesRegex(ValueError, column):
+                    clean_products(raw)
+
     def test_summary_weights_ratings_and_breaks_ties(self):
         products = clean_products(pd.DataFrame([
             product(1, "Best with fewer reviews", 5, 1),
