@@ -27,6 +27,16 @@ Each run prints the path to its folder under `output/`. Pass `--output-dir path/
 
 Run `python database.py` to query the bundled SQLite database. To query a fresh run, pass the path to its database, for example `python database.py output/<run-folder>/products.db` with the folder name printed by the pipeline. The same SQL query also generates `category_summary.csv`.
 
+## Compare product snapshots
+
+Pass the earlier snapshot CSV first and the later one second.
+
+```bash
+python compare_snapshots.py output/run-older/products_cleaned.csv output/run-newer/products_cleaned.csv
+```
+
+Replace `run-older` and `run-newer` with the actual run folder names. The command prints JSON with added IDs, removed IDs and old and new prices for products whose price changed. Each list is ordered by product ID.
+
 ## What the report shows
 
 | Category | Products | Average price | Reviews | Average rating | Review-weighted rating |
